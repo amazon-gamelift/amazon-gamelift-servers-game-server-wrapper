@@ -7,6 +7,7 @@ package gamelift
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"log/slog"
 	"os"
@@ -25,7 +26,6 @@ import (
 	"github.com/amazon-gamelift/amazon-gamelift-servers-go-server-sdk/v5/model"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"golang.org/x/net/context"
 )
 
 type GameLiftMockHelper struct {
@@ -40,9 +40,10 @@ type GameLiftMockHelper struct {
 	initialiserServiceFactoryMock *initialiser.InitialiserServiceFactoryMock
 }
 
-func createGameLiftMockHelper(config *Config) GameLiftMockHelper {
+func createGameLiftMockHelper(t *testing.T, config *Config) GameLiftMockHelper {
 	logBuffer := bytes.Buffer{}
-	ctx, _ := context.WithTimeout(context.Background(), time.Second*5)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*5)
+	t.Cleanup(cancel)
 	ctx = context.WithValue(ctx, constants.ContextKeyRunLogDir, config.LogDirectory)
 	logger := slog.New(slog.NewTextHandler(&logBuffer, &slog.HandlerOptions{
 		Level: slog.LevelDebug,
@@ -79,7 +80,7 @@ func TestGamelift_Init_HappyPath(t *testing.T) {
 		LogDirectory:           os.TempDir(),
 		GameServerLogDirectory: os.TempDir(),
 	}
-	gameLiftMockHelper := createGameLiftMockHelper(&config)
+	gameLiftMockHelper := createGameLiftMockHelper(t, &config)
 
 	hostingInitArgs := hosting.InitArgs{
 		RunId: uuid.New(),
@@ -94,10 +95,8 @@ func TestGamelift_Init_HappyPath(t *testing.T) {
 	switch runtime.GOOS {
 	case "windows":
 		assert.Equal(t, "C:\\game", initMetaResponse.InstanceWorkingDirectory)
-		break
 	default:
 		assert.Equal(t, "/local/game", initMetaResponse.InstanceWorkingDirectory)
-		break
 	}
 }
 
@@ -110,7 +109,7 @@ func TestGamelift_Init_InitSdkFailed(t *testing.T) {
 		LogDirectory:           os.TempDir(),
 		GameServerLogDirectory: os.TempDir(),
 	}
-	gameLiftMockHelper := createGameLiftMockHelper(&config)
+	gameLiftMockHelper := createGameLiftMockHelper(t, &config)
 	gameLiftMockHelper.initialiserService.InitSdkError = errors.New("Unit Test")
 
 	hostingInitArgs := hosting.InitArgs{
@@ -134,7 +133,7 @@ func TestGamelift_Run_HappyPath(t *testing.T) {
 		LogDirectory:           os.TempDir(),
 		GameServerLogDirectory: os.TempDir(),
 	}
-	gameLiftMockHelper := createGameLiftMockHelper(&config)
+	gameLiftMockHelper := createGameLiftMockHelper(t, &config)
 
 	//act
 	err := gameLiftMockHelper.gamelift.Run(gameLiftMockHelper.ctx)
@@ -155,7 +154,7 @@ func TestGamelift_Run_HappyPath_Call_HealthCheck(t *testing.T) {
 		LogDirectory:           os.TempDir(),
 		GameServerLogDirectory: os.TempDir(),
 	}
-	gameLiftMockHelper := createGameLiftMockHelper(&config)
+	gameLiftMockHelper := createGameLiftMockHelper(t, &config)
 	callback := false
 	gameLiftMockHelper.gamelift.SetOnHealthCheck(func(ctx context.Context) events.GameStatus {
 		callback = true
@@ -182,7 +181,7 @@ func TestGamelift_Run_HappyPath_Call_ProcessTerminate(t *testing.T) {
 		LogDirectory:           os.TempDir(),
 		GameServerLogDirectory: os.TempDir(),
 	}
-	gameLiftMockHelper := createGameLiftMockHelper(&config)
+	gameLiftMockHelper := createGameLiftMockHelper(t, &config)
 	callback := false
 	var hostingTerminate *events.HostingTerminate
 	gameLiftMockHelper.gamelift.SetOnHostingTerminate(func(ctx context.Context, h *events.HostingTerminate) error {
@@ -212,7 +211,7 @@ func TestGamelift_Run_HappyPath_Call_StartGameSession(t *testing.T) {
 		LogDirectory:           os.TempDir(),
 		GameServerLogDirectory: os.TempDir(),
 	}
-	gameLiftMockHelper := createGameLiftMockHelper(&config)
+	gameLiftMockHelper := createGameLiftMockHelper(t, &config)
 	callback := false
 	var hostingStart *events.HostingStart
 
@@ -297,7 +296,7 @@ func TestGamelift_OnStartGameSession_ContainerPort(t *testing.T) {
 				LogDirectory: os.TempDir(),
 			}
 
-			gameLiftMockHelper := createGameLiftMockHelper(&config)
+			gameLiftMockHelper := createGameLiftMockHelper(t, &config)
 			var hostingStart *events.HostingStart
 			callback := false
 

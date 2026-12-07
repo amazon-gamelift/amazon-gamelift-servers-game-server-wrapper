@@ -7,6 +7,7 @@ package runner
 
 import (
 	"bytes"
+	"context"
 	"log/slog"
 	"time"
 
@@ -14,7 +15,6 @@ import (
 	"github.com/amazon-gamelift/amazon-gamelift-servers-game-server-wrapper/pkg/constants"
 	"github.com/amazon-gamelift/amazon-gamelift-servers-game-server-wrapper/pkg/observability"
 	"github.com/google/uuid"
-	"golang.org/x/net/context"
 )
 
 type RunnerMockHelper struct {
@@ -22,6 +22,7 @@ type RunnerMockHelper struct {
 	LogBuffer      *bytes.Buffer
 	Spanner        observability.Spanner
 	Ctx            context.Context
+	Cancel         context.CancelFunc
 	Runner         *Runner
 	ManagerService *ManagerServiceMock
 	RunnerService  *Services
@@ -64,7 +65,7 @@ func (managerServiceMock *ManagerServiceMock) Close(ctx context.Context) error {
 
 func CreateRunnerMockHelper() RunnerMockHelper {
 	logBuffer := bytes.Buffer{}
-	ctx, _ := context.WithTimeout(context.Background(), time.Second*5)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*5)
 	ctx = context.WithValue(ctx, constants.ContextKeyRunId, uuid.New())
 	logger := slog.New(slog.NewTextHandler(&logBuffer, &slog.HandlerOptions{
 		Level: slog.LevelDebug,
@@ -78,6 +79,7 @@ func CreateRunnerMockHelper() RunnerMockHelper {
 		LogBuffer:      &logBuffer,
 		Spanner:        &spannerMock,
 		Ctx:            ctx,
+		Cancel:         cancel,
 		Runner:         runner,
 		ManagerService: &managerServiceMock,
 	}

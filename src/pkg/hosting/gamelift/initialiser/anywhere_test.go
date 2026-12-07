@@ -44,9 +44,10 @@ const (
 	IPv4Address = "192.168.1.1"
 )
 
-func createAnywhereMockHelper(config *config.Anywhere) AnywhereMockHelper {
+func createAnywhereMockHelper(t *testing.T, config *config.Anywhere) AnywhereMockHelper {
 	logBuffer := bytes.Buffer{}
-	ctx, _ := context.WithTimeout(context.Background(), time.Second*5)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*5)
+	t.Cleanup(cancel)
 	logger := slog.New(slog.NewTextHandler(&logBuffer, &slog.HandlerOptions{
 		Level: slog.LevelDebug,
 	}))
@@ -76,7 +77,7 @@ func Test_Anywhere_InitSdk_HappyPath(t *testing.T) {
 			IPv4Address: IPv4Address,
 		},
 	}
-	gameLiftMockHelper := createAnywhereMockHelper(&anyWhereConfig)
+	gameLiftMockHelper := createAnywhereMockHelper(t, &anyWhereConfig)
 	gameLiftMockHelper.clientProvider.GetGameLiftResponse = gameLiftMockHelper.clientGameLift
 	gameLiftServiceSdkEndpoint := "GameLiftServiceSdkEndpoint"
 	gameLiftMockHelper.clientGameLift.RegisterComputeResult = &gamelift.RegisterComputeOutput{
@@ -152,7 +153,7 @@ func Test_Anywhere_InitSdk_HappyPath_ProvidedCompute(t *testing.T) {
 			IPv4Address:        IPv4Address,
 		},
 	}
-	gameLiftMockHelper := createAnywhereMockHelper(&anyWhereConfig)
+	gameLiftMockHelper := createAnywhereMockHelper(t, &anyWhereConfig)
 	gameLiftMockHelper.clientProvider.GetGameLiftResponse = gameLiftMockHelper.clientGameLift
 
 	getComputeAuthTokenOutputComputeName := "GetComputeAuthTokenOutputComputeName"
@@ -201,7 +202,7 @@ func Test_Anywhere_InitSdk_HappyPath_ProvidedComputeAndAuthToken(t *testing.T) {
 			IPv4Address:        IPv4Address,
 		},
 	}
-	gameLiftMockHelper := createAnywhereMockHelper(&anyWhereConfig)
+	gameLiftMockHelper := createAnywhereMockHelper(t, &anyWhereConfig)
 	gameLiftMockHelper.clientProvider.GetGameLiftResponse = gameLiftMockHelper.clientGameLift
 
 	//act
@@ -234,7 +235,7 @@ func Test_Anywhere_InitSdk_GetGameLift_Error(t *testing.T) {
 			IPv4Address: IPv4Address,
 		},
 	}
-	gameLiftMockHelper := createAnywhereMockHelper(&anyWhereConfig)
+	gameLiftMockHelper := createAnywhereMockHelper(t, &anyWhereConfig)
 	gameLiftMockHelper.clientProvider.GetGameLiftError = errors.New("Unit Test")
 
 	//act
@@ -259,7 +260,7 @@ func Test_Anywhere_InitSdk_ListCompute_Error(t *testing.T) {
 			IPv4Address: IPv4Address,
 		},
 	}
-	gameLiftMockHelper := createAnywhereMockHelper(&anyWhereConfig)
+	gameLiftMockHelper := createAnywhereMockHelper(t, &anyWhereConfig)
 	gameLiftMockHelper.clientProvider.GetGameLiftResponse = gameLiftMockHelper.clientGameLift
 	gameLiftMockHelper.clientGameLift.ListComputeError = errors.New("Unit Test")
 
@@ -287,7 +288,7 @@ func Test_Anywhere_InitSdk_RegisterCompute_Error(t *testing.T) {
 			IPv4Address: IPv4Address,
 		},
 	}
-	gameLiftMockHelper := createAnywhereMockHelper(&anyWhereConfig)
+	gameLiftMockHelper := createAnywhereMockHelper(t, &anyWhereConfig)
 	gameLiftMockHelper.clientProvider.GetGameLiftResponse = gameLiftMockHelper.clientGameLift
 	gameLiftMockHelper.clientGameLift.ListComputeResult = &gamelift.ListComputeOutput{
 		ComputeList:    []types.Compute{},
@@ -325,7 +326,7 @@ func Test_Anywhere_InitSdk_GetComputeAuthToken_Error(t *testing.T) {
 			IPv4Address: IPv4Address,
 		},
 	}
-	gameLiftMockHelper := createAnywhereMockHelper(&anyWhereConfig)
+	gameLiftMockHelper := createAnywhereMockHelper(t, &anyWhereConfig)
 	gameLiftMockHelper.clientProvider.GetGameLiftResponse = gameLiftMockHelper.clientGameLift
 	gameLiftServiceSdkEndpoint := "GameLiftServiceSdkEndpoint"
 	gameLiftMockHelper.clientGameLift.RegisterComputeResult = &gamelift.RegisterComputeOutput{
@@ -384,7 +385,7 @@ func Test_Anywhere_InitSdk_InitSDK_Error(t *testing.T) {
 			IPv4Address: IPv4Address,
 		},
 	}
-	gameLiftMockHelper := createAnywhereMockHelper(&anyWhereConfig)
+	gameLiftMockHelper := createAnywhereMockHelper(t, &anyWhereConfig)
 	gameLiftMockHelper.clientProvider.GetGameLiftResponse = gameLiftMockHelper.clientGameLift
 	gameLiftServiceSdkEndpoint := "GameLiftServiceSdkEndpoint"
 	gameLiftMockHelper.clientGameLift.RegisterComputeResult = &gamelift.RegisterComputeOutput{

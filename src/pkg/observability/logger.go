@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"time"
 
+	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp"
 	"go.opentelemetry.io/otel/log"
 	logsdk "go.opentelemetry.io/otel/sdk/log"
@@ -153,32 +154,27 @@ func (handler *Handler) Handle(ctx context.Context, record slog.Record) error {
 	}
 
 	r := handler.record(record.Level)
-	r.SetBody(log.StringValue(record.Message))
+	r.SetBody(attribute.StringValue(record.Message))
 	r.SetTimestamp(record.Time)
 
 	record.Attrs(func(attr slog.Attr) bool {
-		var kv log.KeyValue
+		var kv attribute.KeyValue
 
 		switch attr.Value.Kind() {
 		case slog.KindBool:
-			kv = log.Bool(attr.Key, attr.Value.Bool())
-			break
+			kv = attribute.Bool(attr.Key, attr.Value.Bool())
 		case slog.KindDuration:
-			kv = log.String(attr.Key, attr.Value.Duration().String())
-			break
+			kv = attribute.String(attr.Key, attr.Value.Duration().String())
 		case slog.KindFloat64:
-			kv = log.Float64(attr.Key, attr.Value.Float64())
-			break
+			kv = attribute.Float64(attr.Key, attr.Value.Float64())
 		case slog.KindTime:
-			kv = log.String(attr.Key, attr.Value.Time().Format(time.RFC3339Nano))
-			break
+			kv = attribute.String(attr.Key, attr.Value.Time().Format(time.RFC3339Nano))
 		case slog.KindUint64:
-			kv = log.String(attr.Key, strconv.FormatUint(attr.Value.Uint64(), 10))
-			break
+			kv = attribute.String(attr.Key, strconv.FormatUint(attr.Value.Uint64(), 10))
 		case slog.KindString:
 			fallthrough
 		default:
-			kv = log.String(attr.Key, attr.Value.String())
+			kv = attribute.String(attr.Key, attr.Value.String())
 		}
 
 		r.AddAttributes(kv)

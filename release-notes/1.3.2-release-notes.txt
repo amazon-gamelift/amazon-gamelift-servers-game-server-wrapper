@@ -1,0 +1,4 @@
+- Includes security improvements to the Dockerfile for the OpenTelemetry collector container used to publish telemetry metrics.
+- Updates the server SDK to version 5.6.1.
+- Updates the OpenTelemetry and golang.org/x/net dependencies to newer versions.
+- Updates the CloudWatch Logs permissions in the OpenTelemetry collector CloudFormation template to include log group ARNs.

@@ -6,10 +6,10 @@
 package hosting
 
 import (
+	"context"
 	"time"
 
 	"github.com/amazon-gamelift/amazon-gamelift-servers-game-server-wrapper/pkg/types/events"
-	"golang.org/x/net/context"
 )
 
 type HostingServiceMock struct {
