@@ -8,7 +8,6 @@ package initialiser
 import (
 	"context"
 	"log/slog"
-	"sync"
 
 	"github.com/amazon-gamelift/amazon-gamelift-servers-game-server-wrapper/pkg/hosting/gamelift/sdk"
 	"github.com/amazon-gamelift/amazon-gamelift-servers-go-server-sdk/v5/server"
@@ -16,7 +15,6 @@ import (
 
 type managed struct {
 	sdk    sdk.GameLiftSdk
-	mutex  sync.Mutex
 	logger *slog.Logger
 }
 

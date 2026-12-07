@@ -14,7 +14,6 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awscfg "github.com/aws/aws-sdk-go-v2/config"
 	gl "github.com/aws/aws-sdk-go-v2/service/gamelift"
-	"github.com/aws/smithy-go/logging"
 	"github.com/pkg/errors"
 )
 
@@ -39,25 +38,6 @@ type provider struct {
 
 func (provider *provider) Init(ctx context.Context) error {
 	return provider.optProvider.Init(ctx)
-}
-
-type awslogger struct {
-	logger *slog.Logger
-	ctx    context.Context
-}
-
-func (awslogger *awslogger) Logf(classification logging.Classification, format string, v ...interface{}) {
-	var lvl slog.Level
-	switch classification {
-	case logging.Debug:
-		lvl = slog.LevelDebug
-	case logging.Warn:
-		lvl = slog.LevelWarn
-	default:
-		lvl = slog.LevelInfo
-	}
-
-	awslogger.logger.Log(awslogger.ctx, lvl, fmt.Sprintf(format, v...))
 }
 
 func (provider *provider) GetAwsConfig(ctx context.Context) (aws.Config, error) {

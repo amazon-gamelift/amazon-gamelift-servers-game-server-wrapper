@@ -7,6 +7,7 @@ package multiplexgame
 
 import (
 	"bytes"
+	"context"
 	"log/slog"
 	"path/filepath"
 	"runtime"
@@ -22,7 +23,6 @@ import (
 	"github.com/amazon-gamelift/amazon-gamelift-servers-game-server-wrapper/pkg/types/events"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"golang.org/x/net/context"
 )
 
 type MultiPlexGameMock struct {
@@ -46,10 +46,11 @@ func (mockSessionLoggerFactory *MockSessionLoggerFactory) New(ctx context.Contex
 	return bufferedLogger, nil
 }
 
-func createMultiPlexGameWithMocks(cfg config.Config) MultiPlexGameMock {
+func createMultiPlexGameWithMocks(t *testing.T, cfg config.Config) MultiPlexGameMock {
 	logBuffer := bytes.Buffer{}
 	spannerMock := mocks.SpannerMock{}
-	ctx, _ := context.WithTimeout(context.Background(), time.Hour*1)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Hour*1)
+	t.Cleanup(cancel)
 	logger := slog.New(slog.NewTextHandler(&logBuffer, &slog.HandlerOptions{
 		Level: slog.LevelDebug,
 	}))
@@ -70,7 +71,7 @@ func createMultiPlexGameWithMocks(cfg config.Config) MultiPlexGameMock {
 func TestHealthCheckHappyPathNoProcess(t *testing.T) {
 	// Arrange
 	cfg := config.Config{}
-	multiPlexGameMock := createMultiPlexGameWithMocks(cfg)
+	multiPlexGameMock := createMultiPlexGameWithMocks(t, cfg)
 	multiPlexGameMock.multiplexGame.status = events.GameStatusWaiting
 
 	// Act
@@ -83,7 +84,7 @@ func TestHealthCheckHappyPathNoProcess(t *testing.T) {
 func TestHealthCheckHappyPathWithProcessExited(t *testing.T) {
 	// Arrange
 	cfg := config.Config{}
-	multiPlexGameMock := createMultiPlexGameWithMocks(cfg)
+	multiPlexGameMock := createMultiPlexGameWithMocks(t, cfg)
 
 	multiPlexGameMock.multiplexGame.proc = &mocks.ProcessMock{
 		StateResponse: &process.State{
@@ -124,11 +125,11 @@ func TestRunHappyPath(t *testing.T) {
 		},
 	}
 
-	multiPlexGameMock := createMultiPlexGameWithMocks(cfg)
+	multiPlexGameMock := createMultiPlexGameWithMocks(t, cfg)
 	multiPlexGameMock.multiplexGame.status = events.GameStatusWaiting
 
 	startArgs := game.StartArgs{
-		&events.HostingStart{
+		HostingStart: &events.HostingStart{
 			LogDirectory: workingDir,
 		},
 	}
@@ -153,7 +154,7 @@ func TestRunHappyPath(t *testing.T) {
 func TestInitHappyPath(t *testing.T) {
 	// Arrange
 	cfg := config.Config{}
-	multiPlexGameMock := createMultiPlexGameWithMocks(cfg)
+	multiPlexGameMock := createMultiPlexGameWithMocks(t, cfg)
 
 	initArgs := game.InitArgs{
 		RunId: uuid.New(),
@@ -174,7 +175,7 @@ func TestInitHappyPath(t *testing.T) {
 func TestStopHappyPath(t *testing.T) {
 	// Arrange
 	cfg := config.Config{}
-	multiPlexGameMock := createMultiPlexGameWithMocks(cfg)
+	multiPlexGameMock := createMultiPlexGameWithMocks(t, cfg)
 
 	// Act
 	err := multiPlexGameMock.multiplexGame.Stop(multiPlexGameMock.ctx)

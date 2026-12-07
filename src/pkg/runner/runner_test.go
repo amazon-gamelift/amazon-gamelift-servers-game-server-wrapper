@@ -15,6 +15,7 @@ import (
 func Test_Runner_Run_HappyPath(t *testing.T) {
 	//arrange
 	gameLiftMockHelper := CreateRunnerMockHelper()
+	t.Cleanup(gameLiftMockHelper.Cancel)
 
 	//act
 	err := gameLiftMockHelper.Runner.Run(gameLiftMockHelper.Ctx)
@@ -38,6 +39,7 @@ func Test_Runner_Run_HappyPath(t *testing.T) {
 func Test_Runner_Run_Manager_Init_Error(t *testing.T) {
 	//arrange
 	gameLiftMockHelper := CreateRunnerMockHelper()
+	t.Cleanup(gameLiftMockHelper.Cancel)
 	gameLiftMockHelper.ManagerService.InitError = errors.New("Unit Test")
 
 	//act
@@ -61,6 +63,7 @@ func Test_Runner_Run_Manager_Init_Error(t *testing.T) {
 func Test_Runner_Run_Manager_Run_Error(t *testing.T) {
 	//arrange
 	gameLiftMockHelper := CreateRunnerMockHelper()
+	t.Cleanup(gameLiftMockHelper.Cancel)
 	gameLiftMockHelper.ManagerService.RunError = errors.New("Unit Test")
 
 	//act
@@ -84,6 +87,7 @@ func Test_Runner_Run_Manager_Run_Error(t *testing.T) {
 func Test_Runner_Run_Manager_Close_Error(t *testing.T) {
 	//arrange
 	gameLiftMockHelper := CreateRunnerMockHelper()
+	t.Cleanup(gameLiftMockHelper.Cancel)
 	gameLiftMockHelper.ManagerService.CloseError = errors.New("Unit Test")
 
 	//act

@@ -6,9 +6,10 @@
 package client
 
 import (
+	"context"
+
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/gamelift"
-	"golang.org/x/net/context"
 )
 
 type ClientProviderMock struct {
@@ -73,22 +74,4 @@ func (clientGameLiftMock *ClientGameLiftMock) DeregisterCompute(ctx context.Cont
 func (clientGameLiftMock *ClientGameLiftMock) GetComputeAuthToken(ctx context.Context, params *gamelift.GetComputeAuthTokenInput, optFns ...func(*gamelift.Options)) (*gamelift.GetComputeAuthTokenOutput, error) {
 	clientGameLiftMock.GetComputeAuthTokenInput = params
 	return clientGameLiftMock.GetComputeAuthTokenResult, clientGameLiftMock.GetComputeAuthTokenError
-}
-
-type MockReadCloser struct {
-	ExpectedData []byte
-	ExpectedErr  error
-}
-
-func (mockReadCloser *MockReadCloser) Read(p []byte) (int, error) {
-	copy(p, mockReadCloser.ExpectedData)
-	return len(mockReadCloser.ExpectedData), mockReadCloser.ExpectedErr
-}
-func (mockReadCloser *MockReadCloser) Close() error { return nil }
-
-type MockWriteCloser struct{}
-
-func (mockWriteCloser *MockWriteCloser) Close() error { return nil }
-func (mockWriteCloser *MockWriteCloser) Write(b []byte) (n int, err error) {
-	return 0, nil
 }

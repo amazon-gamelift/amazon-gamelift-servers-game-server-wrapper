@@ -7,6 +7,7 @@ package manager
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"log/slog"
 	"testing"
@@ -19,7 +20,6 @@ import (
 	"github.com/amazon-gamelift/amazon-gamelift-servers-game-server-wrapper/pkg/types/events"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"golang.org/x/net/context"
 )
 
 type ManagerTestHelper struct {
@@ -35,9 +35,10 @@ type ManagerTestHelper struct {
 	HostingTerminateEvent *events.HostingTerminate
 }
 
-func CreateManagerTestHelper() ManagerTestHelper {
+func CreateManagerTestHelper(t *testing.T) ManagerTestHelper {
 	logBuffer := bytes.Buffer{}
-	ctx, _ := context.WithTimeout(context.Background(), time.Second*5)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*5)
+	t.Cleanup(cancel)
 	logger := slog.New(slog.NewTextHandler(&logBuffer, &slog.HandlerOptions{
 		Level: slog.LevelDebug,
 	}))
@@ -65,7 +66,7 @@ func CreateManagerTestHelper() ManagerTestHelper {
 
 func Test_Manager_onHostingStart_HappyPath(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	managerTestHelper.HostingStartEvent = &events.HostingStart{}
 
 	//act
@@ -81,7 +82,7 @@ func Test_Manager_onHostingStart_HappyPath(t *testing.T) {
 
 func Test_Manager_onHostingStart_Harness_Error(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	managerTestHelper.Harness.HostingStartError = errors.New("Unit Test")
 
 	//act
@@ -97,7 +98,7 @@ func Test_Manager_onHostingStart_Harness_Error(t *testing.T) {
 
 func Test_Manager_onHostingTerminate_HappyPath(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	managerTestHelper.HostingTerminateEvent = &events.HostingTerminate{
 		Reason: "Unit Test",
 	}
@@ -114,7 +115,7 @@ func Test_Manager_onHostingTerminate_HappyPath(t *testing.T) {
 
 func Test_Manager_onHostingTerminate_Harness_Error(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	managerTestHelper.HostingTerminateEvent = &events.HostingTerminate{
 		Reason: "Unit Test",
 	}
@@ -132,7 +133,7 @@ func Test_Manager_onHostingTerminate_Harness_Error(t *testing.T) {
 
 func Test_Manager_onHealthCheck_HappyPath(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	gameStatus := events.GameStatusWaiting
 	managerTestHelper.Harness.GameStatus = &gameStatus
 
@@ -146,7 +147,7 @@ func Test_Manager_onHealthCheck_HappyPath(t *testing.T) {
 
 func Test_Manager_Init_HappyPath(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	runId := uuid.New()
 
 	managerTestHelper.HostingService.InitMeta = &hosting.InitMeta{
@@ -174,7 +175,7 @@ func Test_Manager_Init_HappyPath(t *testing.T) {
 
 func Test_Manager_Init_Hosting_Error(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	runId := uuid.New()
 
 	managerTestHelper.HostingService.InitMeta = &hosting.InitMeta{
@@ -200,7 +201,7 @@ func Test_Manager_Init_Hosting_Error(t *testing.T) {
 
 func Test_Manager_Init_Harness_Error(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	runId := uuid.New()
 
 	managerTestHelper.HostingService.InitMeta = &hosting.InitMeta{
@@ -226,7 +227,7 @@ func Test_Manager_Init_Harness_Error(t *testing.T) {
 
 func Test_Manager_Run_HappyPath(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	runId := uuid.New()
 
 	managerTestHelper.HostingService.InitMeta = &hosting.InitMeta{
@@ -246,7 +247,7 @@ func Test_Manager_Run_HappyPath(t *testing.T) {
 
 func Test_Manager_Run_Harness_Error(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	runId := uuid.New()
 
 	managerTestHelper.HostingService.Delay = time.Second * 3
@@ -265,7 +266,7 @@ func Test_Manager_Run_Harness_Error(t *testing.T) {
 
 func Test_Manager_Run_Hosting_Error(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	runId := uuid.New()
 
 	managerTestHelper.Harness.Delay = time.Second * 3
@@ -282,13 +283,15 @@ func Test_Manager_Run_Hosting_Error(t *testing.T) {
 
 func Test_Manager_Run_Context_Done(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	runId := uuid.New()
 
 	managerTestHelper.HostingService.Delay = time.Second * 3
 	managerTestHelper.Harness.Delay = time.Second * 3
 	managerTestHelper.Harness.InitMeta = &game.InitMeta{}
-	managerTestHelper.Ctx, _ = context.WithTimeout(managerTestHelper.Ctx, time.Second*1)
+	ctx, cancel := context.WithTimeout(managerTestHelper.Ctx, time.Second*1)
+	t.Cleanup(cancel)
+	managerTestHelper.Ctx = ctx
 
 	//act
 	err := managerTestHelper.ManagerService.Run(managerTestHelper.Ctx, runId)
@@ -303,7 +306,7 @@ func Test_Manager_Run_Context_Done(t *testing.T) {
 
 func Test_Manager_Close_HappyPath(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 
 	//act
 	err := managerTestHelper.ManagerService.Close(managerTestHelper.Ctx)
@@ -316,7 +319,7 @@ func Test_Manager_Close_HappyPath(t *testing.T) {
 
 func Test_Manager_Close_Harness_Error(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	managerTestHelper.Harness.CloseError = errors.New("Harness Unit Test")
 
 	//act
@@ -330,7 +333,7 @@ func Test_Manager_Close_Harness_Error(t *testing.T) {
 
 func Test_Manager_Close_Hosting_Error(t *testing.T) {
 	//arrange
-	managerTestHelper := CreateManagerTestHelper()
+	managerTestHelper := CreateManagerTestHelper(t)
 	managerTestHelper.HostingService.CloseError = errors.New("Hosting Unit Test")
 
 	//act

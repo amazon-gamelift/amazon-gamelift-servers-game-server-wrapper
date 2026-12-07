@@ -46,7 +46,6 @@ type gamelift struct {
 	onHealthCheck      func(ctx context.Context) events.GameStatus
 	onHostingStart     func(ctx context.Context, h *events.HostingStart, end <-chan error) error
 	onHostingTerminate func(ctx context.Context, h *events.HostingTerminate) error
-	onError            func(err error)
 	init               initialiser.Service
 }
 
@@ -225,15 +224,6 @@ func (gameLift *gamelift) glOnProcessTerminate() {
 
 func (gameLift *gamelift) glOnUpdateGameSession(gs model.UpdateGameSession) {
 	gameLift.logger.DebugContext(gameLift.ctx, "update game session called, but no action is taken by the Game Server Wrapper")
-}
-
-func (gameLift *gamelift) glOnError(err error) {
-	gameLift.logger.Error("Amazon GameLift error", "err", err)
-	err = gameLift.Close(gameLift.ctx)
-	if err != nil {
-		gameLift.logger.Error("Error closing game after Amazon GameLift error.", "err", err)
-		return
-	}
 }
 
 func (gameLift *gamelift) glOnStartGameSession(gs model.GameSession) {
