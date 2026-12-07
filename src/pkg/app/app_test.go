@@ -6,6 +6,7 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"testing"
@@ -17,7 +18,6 @@ import (
 	"github.com/amazon-gamelift/amazon-gamelift-servers-game-server-wrapper/pkg/runner"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"golang.org/x/net/context"
 )
 
 type AppMock struct {
@@ -71,9 +71,10 @@ func (mockHandler MockSlogHandler) Handle(_ context.Context, r slog.Record) erro
 	return mockHandler.HandleError
 }
 
-func createAppWithMocks(runner runner.Runner) (AppMock, *MockSlogHandler) {
+func createAppWithMocks(t *testing.T, runner runner.Runner) (AppMock, *MockSlogHandler) {
 	spannerMock := mocks.SpannerMock{}
-	ctx, _ := context.WithTimeout(context.Background(), time.Hour*1)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Hour*1)
+	t.Cleanup(cancel)
 	ctx = context.WithValue(ctx, constants.ContextKeyRunId, uuid.New())
 	logs := []slog.Record{}
 	mockHandler := MockSlogHandler{Records: &logs, EnabledResponse: true}
@@ -90,7 +91,8 @@ func createAppWithMocks(runner runner.Runner) (AppMock, *MockSlogHandler) {
 func TestRunHappyPath(t *testing.T) {
 	// Arrange
 	runnerMockHelper := runner.CreateRunnerMockHelper()
-	appMock, mockSlogHandler := createAppWithMocks(*runnerMockHelper.Runner)
+	t.Cleanup(runnerMockHelper.Cancel)
+	appMock, mockSlogHandler := createAppWithMocks(t, *runnerMockHelper.Runner)
 
 	// Act
 	err := appMock.Service.Run(appMock.ctx)
@@ -114,8 +116,9 @@ func TestRunHappyPath(t *testing.T) {
 func TestRunnerRunFailed(t *testing.T) {
 	// Arrange
 	runnerMockHelper := runner.CreateRunnerMockHelper()
+	t.Cleanup(runnerMockHelper.Cancel)
 	runnerMockHelper.ManagerService.RunError = errors.New("test error")
-	appMock, mockSlogHandler := createAppWithMocks(*runnerMockHelper.Runner)
+	appMock, mockSlogHandler := createAppWithMocks(t, *runnerMockHelper.Runner)
 
 	// Act
 	err := appMock.Service.Run(appMock.ctx)

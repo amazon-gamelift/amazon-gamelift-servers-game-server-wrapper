@@ -75,7 +75,7 @@ type AwsConfigLiteral struct {
 
 // CliArg represents a command-line argument configuration for the game server.
 type CliArg struct {
-	Name     string `json:"arg" yaml:"arg" mapstructure:"arg" yaml:"arg"`
-	Value    string `json:"val" yaml:"val" mapstructure:"val" yaml:"val"`
-	Position int    `json:"pos" yaml:"pos" mapstructure:"pos" yaml:"pos"`
+	Name     string `json:"arg" yaml:"arg" mapstructure:"arg"`
+	Value    string `json:"val" yaml:"val" mapstructure:"val"`
+	Position int    `json:"pos" yaml:"pos" mapstructure:"pos"`
 }

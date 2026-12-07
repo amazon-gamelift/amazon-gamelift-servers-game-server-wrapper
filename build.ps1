@@ -4,7 +4,7 @@
 param (
     [string]$Major = "1",
     [string]$Minor = "3",
-    [string]$Patch = "1",
+    [string]$Patch = "2",
     [string]$Out = "out",
     # Target OS/architecture for the build. Defaults to windows/amd64.
     # Set these to cross-compile from Windows for other targets, e.g.
@@ -21,7 +21,7 @@ $AppPackage = "github.com/amazon-gamelift/$AppName"
 $FileExt = if ($GoOS -eq "windows") { ".exe" } else { "" }
 $OutFolder = "$Out\$GoOS\$GoArch\"
 $BuildDir = "src"
-$ServerSdkUrl = "https://github.com/amazon-gamelift/amazon-gamelift-servers-go-server-sdk/releases/download/v5.6.0/GameLift-Go-ServerSDK-5.6.0.zip"
+$ServerSdkUrl = "https://github.com/amazon-gamelift/amazon-gamelift-servers-go-server-sdk/releases/download/v5.6.1/GameLift-Go-ServerSDK-5.6.1.zip"
 $ServerSdkFileName = "gamelift-server-sdk.zip"
 $ServerSdkExtractDir = "src/ext/gamelift-servers-server-sdk"
 

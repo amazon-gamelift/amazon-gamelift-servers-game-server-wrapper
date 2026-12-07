@@ -19,7 +19,6 @@ import (
 )
 
 type msg struct {
-	ctx  context.Context
 	msg  string
 	args []any
 }

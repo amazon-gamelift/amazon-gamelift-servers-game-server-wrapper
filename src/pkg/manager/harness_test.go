@@ -7,6 +7,7 @@ package manager
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"log/slog"
 	"testing"
@@ -18,7 +19,6 @@ import (
 	"github.com/amazon-gamelift/amazon-gamelift-servers-game-server-wrapper/pkg/types/events"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"golang.org/x/net/context"
 )
 
 type HarnessTestHelper struct {
@@ -32,9 +32,10 @@ type HarnessTestHelper struct {
 	HostingTerminateEvent *events.HostingTerminate
 }
 
-func CreateHarnessTestHelper(duration time.Duration) HarnessTestHelper {
+func CreateHarnessTestHelper(t *testing.T, duration time.Duration) HarnessTestHelper {
 	logBuffer := bytes.Buffer{}
-	ctx, _ := context.WithTimeout(context.Background(), duration)
+	ctx, cancel := context.WithTimeout(context.Background(), duration)
+	t.Cleanup(cancel)
 	logger := slog.New(slog.NewTextHandler(&logBuffer, &slog.HandlerOptions{
 		Level: slog.LevelDebug,
 	}))
@@ -54,7 +55,7 @@ func CreateHarnessTestHelper(duration time.Duration) HarnessTestHelper {
 
 func Test_Harness_HostingStart_HappyPath_Channel_Listener(t *testing.T) {
 	//arrange
-	harnessTestHelper := CreateHarnessTestHelper(time.Second * 5)
+	harnessTestHelper := CreateHarnessTestHelper(t, time.Second*5)
 	harnessTestHelper.HostingStartEvent = &events.HostingStart{}
 
 	var hostingStartEvent *events.HostingStart
@@ -79,10 +80,9 @@ func Test_Harness_HostingStart_HappyPath_Channel_Listener(t *testing.T) {
 
 func Test_Harness_HostingStart_HappyPath_Channel_Listener_End_Channel(t *testing.T) {
 	//arrange
-	harnessTestHelper := CreateHarnessTestHelper(time.Second * 5)
+	harnessTestHelper := CreateHarnessTestHelper(t, time.Second*5)
 	harnessTestHelper.HostingStartEvent = &events.HostingStart{}
 
-	//doneErrorChannel := make(chan error)
 	var hostingStartEvent *events.HostingStart
 
 	//act
@@ -116,7 +116,7 @@ func Test_Harness_HostingStart_HappyPath_Channel_Listener_End_Channel(t *testing
 
 func Test_Harness_HostingTerminate_HappyPath(t *testing.T) {
 	//arrange
-	harnessTestHelper := CreateHarnessTestHelper(time.Second * 5)
+	harnessTestHelper := CreateHarnessTestHelper(t, time.Second*5)
 	harnessTestHelper.HostingTerminateEvent = &events.HostingTerminate{
 		Reason: "Unit Test",
 	}
@@ -149,7 +149,7 @@ func Test_Harness_HostingTerminate_HappyPath(t *testing.T) {
 
 func Test_Harness_HealthCheck_HappyPath(t *testing.T) {
 	//arrange
-	harnessTestHelper := CreateHarnessTestHelper(time.Second * 5)
+	harnessTestHelper := CreateHarnessTestHelper(t, time.Second*5)
 	harnessTestHelper.HostingTerminateEvent = &events.HostingTerminate{
 		Reason: "Unit Test",
 	}
@@ -169,7 +169,7 @@ func Test_Harness_HealthCheck_HappyPath(t *testing.T) {
 
 func Test_Harness_Init_HappyPath(t *testing.T) {
 	//arrange
-	harnessTestHelper := CreateHarnessTestHelper(time.Second * 5)
+	harnessTestHelper := CreateHarnessTestHelper(t, time.Second*5)
 
 	gameInitMeta := game.InitMeta{}
 	harnessTestHelper.GameService.InitMeta = &gameInitMeta
@@ -190,7 +190,7 @@ func Test_Harness_Init_HappyPath(t *testing.T) {
 
 func Test_Harness_Run_HappyPath_Context_Done(t *testing.T) {
 	//arrange
-	harnessTestHelper := CreateHarnessTestHelper(time.Second * 5)
+	harnessTestHelper := CreateHarnessTestHelper(t, time.Second*5)
 
 	//act
 	err := harnessTestHelper.Harness.Run(harnessTestHelper.Ctx)
@@ -206,7 +206,7 @@ func Test_Harness_Run_HappyPath_Context_Done(t *testing.T) {
 
 func Test_Harness_Run_HappyPath_Start_Received(t *testing.T) {
 	//arrange
-	harnessTestHelper := CreateHarnessTestHelper(time.Second * 5)
+	harnessTestHelper := CreateHarnessTestHelper(t, time.Second*5)
 
 	//act
 	var err error = nil
@@ -238,7 +238,7 @@ func Test_Harness_Run_HappyPath_Start_Received(t *testing.T) {
 
 func Test_Harness_Run_HappyPath_Terminate_Received(t *testing.T) {
 	//arrange
-	harnessTestHelper := CreateHarnessTestHelper(time.Second * 5)
+	harnessTestHelper := CreateHarnessTestHelper(t, time.Second*5)
 
 	//act
 	var err error = nil
@@ -268,7 +268,7 @@ func Test_Harness_Run_HappyPath_Terminate_Received(t *testing.T) {
 
 func Test_Harness_Close_HappyPath(t *testing.T) {
 	//arrange
-	harnessTestHelper := CreateHarnessTestHelper(time.Second * 5)
+	harnessTestHelper := CreateHarnessTestHelper(t, time.Second*5)
 
 	//act
 	err := harnessTestHelper.Harness.Close(harnessTestHelper.Ctx)
