@@ -2,7 +2,7 @@ module github.com/amazon-gamelift/amazon-gamelift-servers-game-server-wrapper
 
 go 1.26.0
 
-replace github.com/amazon-gamelift/amazon-gamelift-servers-go-server-sdk => ./ext/gamelift-servers-server-sdk
+replace github.com/amazon-gamelift/amazon-gamelift-servers-go-server-sdk/v5 => ./ext/gamelift-servers-server-sdk
 
 require (
 	github.com/amazon-gamelift/amazon-gamelift-servers-go-server-sdk/v5 v5.6.0

@@ -4,7 +4,8 @@
 # Add the base image that you want to use over here,
 # Make sure to use an image with the same architecture as the
 # Instance type you are planning to use on your fleets.
-FROM public.ecr.aws/amazonlinux/amazonlinux
+ARG BASE_IMAGE=public.ecr.aws/amazonlinux/amazonlinux:2023
+FROM ${BASE_IMAGE}
 
 # Add your game build directory in the 'GAME_BUILD_DIRECTORY' env variable below.
 ENV GAME_BUILD_DIRECTORY="." \

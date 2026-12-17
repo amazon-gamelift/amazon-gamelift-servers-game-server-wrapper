@@ -1,0 +1,4 @@
+- Adds support for the Amazon Web Services China Regions to the OpenTelemetry collector CloudFormation template and dashboards used to publish telemetry metrics.
+- Adds notes about the Amazon Web Services China Regions to the README.
+- Makes the base image of the game server container configurable with the BASE_IMAGE build argument.
+- Updates the server SDK to version 5.6.2.
