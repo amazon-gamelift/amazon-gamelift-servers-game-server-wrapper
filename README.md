@@ -1,4 +1,5 @@
 - [Amazon GameLift Servers Game Server Wrapper](#amazon-gamelift-servers-game-server-wrapper)
+- [Documentation](#documentation)
 - [Comparisons between Game Sever Wrapper and Full SDK Integration](#comparisons-between-game-sever-wrapper-and-full-sdk-integration)
 - [Setup instructions](#setup-instructions)
   - [Prerequisites](#prerequisites)
@@ -19,6 +20,13 @@
 This game server wrapper is designed for quick onboarding to [Amazon GameLift Servers](https://aws.amazon.com/gamelift/servers/) for any game server, ideal for rapid prototyping, fast iteration, and early testing. It allows you to run game server builds on Amazon GameLift Servers fleets without directly integrating your game server code with the server SDK for Amazon GameLift Servers. The wrapper supports the following types of Amazon GameLift Servers fleet deployments: Anywhere fleets, managed EC2 fleets, and managed container fleets.
 Telemetry metrics collection is included for visibility into game server performance.
 
+> **Note:** Anywhere fleets are not supported in the Amazon Web Services China Regions. See [Amazon Web Services China Regions](#amazon-web-services-china-regions).
+
+# Documentation
+You can find the official Amazon GameLift Servers documentation in the [Amazon GameLift Servers Developer Guide](https://docs.aws.amazon.com/gameliftservers/latest/developerguide/).
+
+**Amazon Web Services China Regions:** Use the [Amazon GameLift Servers console](https://console.amazonaws.cn/gamelift) and the [Amazon GameLift Servers Developer Guide](https://docs.amazonaws.cn/en_us/gameliftservers/latest/developerguide/). See [Amazon GameLift Servers in Amazon Web Services China](https://docs.amazonaws.cn/en_us/aws/latest/userguide/gamelift.html) for the differences from other Amazon Web Services Regions.
+
 # Comparisons between Game Sever Wrapper and Full SDK Integration
 The game server wrapper enables rapid onboarding to Amazon GameLift Servers, supports all three types of fleets and [game session queue feature](https://docs.aws.amazon.com/gamelift/latest/developerguide/queues-intro.html). However, it does not support all server SDK functionalities that you would get with full integration with the server SDK for Amazon GameLift Servers, for example defining customized server SDK callback functions and player session management. See details [here](https://console.aws.amazon.com/gamelift/hosting), and see [here](#server-sdk-apis-support-comparison-against-full-server-sdk-integration) for a comparison of Sever SDK API support between the two.
 
@@ -30,8 +38,8 @@ A game sever executable is required.
 ### Go programming language, v1.26+
 The game server wrapper is implemented in Go. Follow the Go installation guide for your platform: https://go.dev/doc/install
 
-### AWS CLI
-The AWS CLI will be used to create required Amazon GameLift Servers resources. See instructions on how to install the AWS CLI for each platform [here](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
+### Amazon Web Services CLI
+The Amazon Web Services CLI will be used to create required Amazon GameLift Servers resources. See instructions on how to install the Amazon Web Services CLI for each platform [here](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
 
 ### Make (required for Linux and Mac)
 
@@ -94,6 +102,19 @@ powershell -file .\build.ps1 -GoOS windows -GoArch arm64
 
 Tests are only run when building for the host platform (`windows/amd64`); they are skipped when cross-compiling because the resulting test binaries cannot execute on the Windows host.
 
+### Amazon Web Services China Regions
+To build the wrapper for the Amazon Web Services China Regions:
+1. Download `GameLift-Go-ServerWrapper-<version>.zip` from Amazon S3 at `https://gamelift-server-sdk-release.s3.cn-north-1.amazonaws.com.cn/serverwrapper/GameLift-Go-ServerWrapper-<version>.zip`, and unzip it. The `Makefile` and `build.ps1` in this zip download the server SDK from Amazon S3 in China.
+2. Set a Go module proxy that is reachable from China. The wrapper's Go dependencies download through it:
+    ```shell
+    go env -w GOPROXY='https://goproxy.cn,direct'
+    ```
+    If the build fails with a proxy error, use `|` instead of `,`. With `|`, Go falls back to `direct` after any proxy error, not only when the module is not found:
+    ```shell
+    go env -w GOPROXY='https://goproxy.cn|direct'
+    ```
+3. In the unzipped folder, run the commands in [Build Steps](#build-steps).
+
 ### Troubleshooting build issues
 An error similar to `dial tcp: lookup proxy.golang.org: no such host` can be caused by a network or firewall issue when downloading dependencies. Run the following command before attempting to build again:
 ```shell
@@ -105,21 +126,23 @@ go env -w GOPROXY=direct
 After building the wrapper, in the `out` directory there will be artifacts built in three folders for each of the hosting options: `gamelift-servers-anywhere` for Anywhere fleets, `gamelift-servers-managed-ec2` for managed EC2 fleets and `gamelift-servers-managed-containers` for managed container fleets. See [Amazon GameLift Servers hosting options](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-intro-flavors.html#gamelift-intro-flavors-hosting) to learn more about the hosting solutions that Amazon GameLift Servers offers. You only need to pick one of the Anywhere / Managed EC2 / Manage Containers options at a time.
 
 ## Anywhere Fleet
-### Configure AWS Profile
-To use the Game Server Wrapper for Amazon GameLift Servers Anywhere fleets, it needs AWS credentials
+> **Amazon Web Services China Regions:** Anywhere fleets are not supported.
+
+### Configure Amazon Web Services Profile
+To use the Game Server Wrapper for Amazon GameLift Servers Anywhere fleets, it needs Amazon Web Services credentials
 to manage related Amazon GameLift Servers resources (for example [Amazon GameLift Servers computes](https://docs.aws.amazon.com/gamelift/latest/apireference/API_Compute.html)).
 
 #### Option 1: Use SSO (Recommended)
 ##### 1. Get SSO credentials via IAM Identity Center
-1. Navigate to **IAM Identity Center** in the AWS Console and click **Enable**
+1. Navigate to **IAM Identity Center** in the Amazon Web Services Console and click **Enable**
 2. Verify Account ID and Region details, then click **Enable** again
 3. Navigate to the **Users** dashboard and click **Add User**
 4. Fill out User details, including Username, Email, First and Last Name
 5. Check email to confirm password and complete user registration
 6. In the **IAM Identity Center** console, navigate to the **Permission sets** dashboard and click **Create permission set**
 7. Select the managed policy you would like to give your SSO user access to, click next, click next, then click create
-6. In the **IAM Identity Center** console, navigate to the **AWS accounts** dashboard
-7. Select the AWS Account that you would like to allow the SSO user access to, and click **Assign users or groups**
+6. In the **IAM Identity Center** console, navigate to the **Amazon Web Services accounts** dashboard
+7. Select the Amazon Web Services Account that you would like to allow the SSO user access to, and click **Assign users or groups**
 8. Find the User you created in the previous steps, select it, and click next
 9. Find the Permission set you created in the previous steps, select it, and click next
 10. Click **Submit** and wait for configuration to complete
@@ -127,7 +150,7 @@ to manage related Amazon GameLift Servers resources (for example [Amazon GameLif
 ```
 $ aws configure sso
 SSO session name (Recommended): <unique name for sso session>
-SSO start URL [None]: <AWS access portal URL>
+SSO start URL [None]: <Amazon Web Services access portal URL>
 SSO region [None]: <region>
 SSO registration scopes [None]: sso:account:access
 ```
@@ -168,7 +191,7 @@ If you are using another SSO credential provider, update the wrapper `config.yam
 ```
 
 2. Get your access keys
-    1. Sign in to the AWS Management Console and open the IAM console at https://console.aws.amazon.com/iam/
+    1. Sign in to the Amazon Web Services Management Console and open the IAM console at https://console.aws.amazon.com/iam/
     2. In the navigation pane of the IAM console, select Users and then select the username of the user that you created previously.
     3. On the user's page, select the Security credentials page. Then, under Access keys, select Create access key.
     4. For Step 1 of Create access key, choose Other.
@@ -231,7 +254,7 @@ log-config:
   wrapper-log-level: debug                                      # The verbosity of the log messages emitted by the wrapper. Valid options are: debug, info, warn, error.
 
 anywhere:
-  provider: aws-profile                                         # The provider type for your AWS credentials (either [aws-profile] or [sso-file])
+  provider: aws-profile                                         # The provider type for your Amazon Web Services credentials (either [aws-profile] or [sso-file])
                                                                 # If using IAM Identity Center for SSO Credentials, this should still be aws-profile
                                                                 # If using other SSO provider, this should be sso-file
 
@@ -239,8 +262,8 @@ anywhere:
                                                                 # If using IAM Identity Center for SSO Credentials, this should be the profile name created as part of CLI configuration
                                                                 # If using other SSO provider, this should be the path to your SSO credentials file
 
-  location-arn: arn:aws:gamelift:us-west-2-your-location-arn    # The AWS Arn of the location
-  fleet-arn: arn:aws:gamelift:us-west-2-your-fleet-arn          # The AWS Arn of the Anywhere fleet
+  location-arn: arn:aws:gamelift:us-west-2-your-location-arn    # The Amazon Web Services ARN of the location
+  fleet-arn: arn:aws:gamelift:us-west-2-your-fleet-arn          # The Amazon Web Services ARN of the Anywhere fleet
   ipv4: 127.0.0.1                                               # The IP address of the machine
   compute-name: DevLaptop                                       # (Optional) The name of an already registered compute
   service-sdk-endpoint: wss://us-west-2.api.amazongamelift.com  # (Optional) The ServiceSdkEndpoint on an already registered compute to be used for communicating with Amazon GameLift Servers
@@ -256,7 +279,7 @@ game-server-details:
       pos: 0
 ```
 
-- The `aws-profile` will be the profile name that you configured in [Configure AWS Profile](#configure-aws-profile).
+- The `aws-profile` will be the profile name that you configured in [Configure Amazon Web Services Profile](#configure-amazon-web-services-profile).
 - Use the resources ARNs generated in [Create Anywhere resources](#create-anywhere-resources) for `location-arn` and `fleet-arn`.
 - (Optional) Use the compute resource output generated in [Create Anywhere resources](#create-anywhere-resources) for `compute-name` and `service-sdk-endpoint` to prevent the wrapper from registering a new Compute resource using your machine's `hostname`.
 - Provide the path of your game server executable in `executable-file-path`. Using the above config as an example the wrapper would expect the game server to be on disk at `./gameserver.sh`
@@ -335,10 +358,10 @@ aws gamelift upload-build \
     --build-version gamelift-test-2025-03-11-1 \
     --build-root out/linux/amd64/gamelift-servers-managed-ec2 \
     --operating-system AMAZON_LINUX_2023 \
-    --server-sdk-version 5.6.1 \
+    --server-sdk-version 5.6.2 \
     --region us-west-2
 ```
-- For Windows builds, use `--operating-system WINDOWS_2016`
+- For Windows builds, use `--operating-system WINDOWS_2022`
 
 After creating the build, record the **build id** from the API response. We will use it for fleet creation.
 
@@ -395,7 +418,7 @@ aws gamelift create-fleet `
 
 After creating the fleet, record the **fleet id** from the API response. We will use it for game session creations.
 
-Wait for it to be ACTIVE before proceeding. You can check its status using [AWS console](https://console.aws.amazon.com/gamelift/ec2-fleets) or [DescribeFleetAttributes API](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeFleetAttributes.html)
+Wait for it to be ACTIVE before proceeding. You can check its status using [Amazon Web Services console](https://console.aws.amazon.com/gamelift/ec2-fleets) or [DescribeFleetAttributes API](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeFleetAttributes.html)
 
 ## Managed Container Fleet
 
@@ -462,8 +485,10 @@ NOTE: The architecture you build must match the container fleet instance type ch
 
 NOTE: Amazon GameLift Servers requires a single-architecture image manifest. If `create-container-group-definition` fails with an error like `Failed to parse Container Image ... verify that the OS and Architecture are supported`, your image was likely pushed as a multi-architecture manifest list (the default for some Docker/`buildx` configurations). Build and push a single-platform image with `docker buildx build --platform=linux/arm64 --provenance=false -t <image> <dir> --push`.
 
+> **Amazon Web Services China Regions:** To use a base image from your own Amazon ECR repository, add `--build-arg BASE_IMAGE=<image>` to `docker build`.
+
 ### Push Image to ECR
-In this step we will use AWS CLI to create an [Amazon ECR private repository](https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html), and push the image we built from the last step to the repository. You must modify `AWS_ACCOUNT_ID` to be your account ID.
+In this step we will use Amazon Web Services CLI to create an [Amazon ECR private repository](https://docs.aws.amazon.com/AmazonECR/latest/userguide/Repositories.html), and push the image we built from the last step to the repository. You must modify `AWS_ACCOUNT_ID` to be your account ID.
 
 Mac and Linux:
 ```bash
@@ -492,9 +517,10 @@ aws gamelift create-container-group-definition \
 --operating-system AMAZON_LINUX_2023 \
 --total-memory-limit-mebibytes 1024 \
 --total-vcpu-limit 1 \
---game-server-container-definition "{\"ContainerName\": \"GameServer\", \"ImageUri\": \"${AWS_ACCOUNT_ID}.dkr.ecr.us-west-2.amazonaws.com/gamelift-sdk-wrapper-sample:latest\", \"PortConfiguration\": {\"ContainerPortRanges\": [{\"FromPort\": 37016, \"ToPort\": 37020, \"Protocol\": \"TCP\"}, {\"FromPort\": 37016, \"ToPort\": 37020, \"Protocol\": \"UDP\"}]}, \"ServerSdkVersion\": \"5.6.1\"}"
+--game-server-container-definition "{\"ContainerName\": \"GameServer\", \"ImageUri\": \"${AWS_ACCOUNT_ID}.dkr.ecr.us-west-2.amazonaws.com/gamelift-sdk-wrapper-sample:latest\", \"PortConfiguration\": {\"ContainerPortRanges\": [{\"FromPort\": 37016, \"ToPort\": 37020, \"Protocol\": \"TCP\"}, {\"FromPort\": 37016, \"ToPort\": 37020, \"Protocol\": \"UDP\"}]}, \"ServerSdkVersion\": \"5.6.2\"}"
 ```
-Wait for it to be READY before proceeding. You can check its status using [AWS console](https://console.aws.amazon.com/gamelift/container-groups) or [DescribeContainerGroupDefinition API](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeContainerGroupDefinition.html)
+Wait for it to be READY before proceeding. You can check its status using [Amazon Web Services console](https://console.aws.amazon.com/gamelift/container-groups) or [DescribeContainerGroupDefinition API](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeContainerGroupDefinition.html)
+
 ### Create Container Fleet Role
 An IAM service role is required for Container fleets for Amazon GameLift Servers to manage your resources. You can create one using the following commands. See [Create an IAM role for Amazon GameLift Servers managed containers
 ](https://docs.aws.amazon.com/gamelift/latest/developerguide/setting-up-role.html#setting-up-role-containers) for details.
@@ -517,7 +543,7 @@ aws gamelift create-container-fleet \
 
 After creating the fleet, record the **fleet id** from the API response. We will use it for game session creations.
 
-Wait for it to be ACTIVE before proceeding. You can check its status using [AWS console](https://console.aws.amazon.com/gamelift/container-fleets) or [DescribeContainerFleet API](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeContainerFleet.html)
+Wait for it to be ACTIVE before proceeding. You can check its status using [Amazon Web Services console](https://console.aws.amazon.com/gamelift/container-fleets) or [DescribeContainerFleet API](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeContainerFleet.html)
 
 # Usage
 Your executable will be started when a game session is created.
@@ -525,7 +551,7 @@ Your executable will be started when a game session is created.
 ## Create Game Session
 
 You can create a game session directly by calling [CreateGameSession API](https://docs.aws.amazon.com/gamelift/latest/apireference/API_CreateGameSession.html).
-Example use of AWS CLI to create a game session:
+Example use of Amazon Web Services CLI to create a game session:
 
 ### Managed EC2 and Managed Container Fleets
 ```bash
@@ -562,7 +588,9 @@ Note:
 # Metrics
 
 The Game Server Wrapper supports collecting and publishing telemetry metrics from the managed Amazon GameLift Servers host to
-AWS services for monitoring and observability. For detailed setup and usage instructions, see [METRICS.md](./metrics/METRICS.md).
+Amazon Web Services services for monitoring and observability. For detailed setup and usage instructions, see [METRICS.md](./metrics/METRICS.md).
+
+> **Amazon Web Services China Regions:** See [Amazon Web Services China Regions](./metrics/METRICS.md#amazon-web-services-china-regions) in `METRICS.md`.
 
 ![Telemetry Metrics on Amazon Grafana Dashboard](./metrics/telemetry_metrics.png)
 
@@ -628,5 +656,5 @@ The following table shows which server SDK methods are utilized by the game serv
 | Destroy                           | ✅                     | ✅                   | Used when closing the game server, after and error occurs |
 
 Note:
-- Although the StartMatchBackfill server SDK API is not supported, you can still use [StartMatchBackfill](https://docs.aws.amazon.com/gamelift/latest/apireference/API_StartMatchBackfill.html) AWS SDK API for matchmaking backfill. However, due to lack of support for player session management on the game server side, using Amazon GameLift Servers FlexMatch backfill is not recommended.
+- Although the StartMatchBackfill server SDK API is not supported, you can still use [StartMatchBackfill](https://docs.aws.amazon.com/gamelift/latest/apireference/API_StartMatchBackfill.html) Amazon Web Services SDK API for matchmaking backfill. However, due to lack of support for player session management on the game server side, using Amazon GameLift Servers FlexMatch backfill is not recommended.
 - Instead of using GetFleetRoleCredentials, you can use shared credentials file to get fleet role credentials from your server, see details: https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-sdk-server-resources.html.

@@ -49,7 +49,7 @@ type Anywhere struct {
 	Host   AnywhereHostConfig `mapstructure:"host" yaml:"host"`
 }
 
-// AwsConfigProvider represents the type of AWS configuration provider to use.
+// AwsConfigProvider represents the type of Amazon Web Services configuration provider to use.
 // Supports profile-based and SSO-file based authentication.
 type AwsConfigProvider string
 
@@ -58,7 +58,7 @@ const (
 	AwsConfigProviderSSOFile AwsConfigProvider = "sso-file"
 )
 
-// AwsConfig defines the configuration for AWS service access.
+// AwsConfig defines the configuration for Amazon Web Services service access.
 type AwsConfig struct {
 	Region   string            `mapstructure:"region" yaml:"region,omitempty"`
 	Provider AwsConfigProvider `mapstructure:"provider" yaml:"provider,omitempty"`
@@ -67,7 +67,7 @@ type AwsConfig struct {
 	SSOFile  string            `mapstructure:"ssoFile" yaml:"ssoFile,omitempty"`
 }
 
-// AwsConfigLiteral contains direct AWS credentials.
+// AwsConfigLiteral contains direct Amazon Web Services credentials.
 type AwsConfigLiteral struct {
 	AccessKeyId     string `mapstructure:"accessKey" yaml:"accessKeyId"`
 	AccessKeySecret string `mapstructure:"secretKey" yaml:"accessKeySecret"`
